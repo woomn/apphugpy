@@ -1,358 +1,311 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat with Ollama</title>
+    <title>แอปฮักพะเยา - AI Local Guide</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #f0f2f5;
             min-height: 100vh;
-            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 20px;
         }
         
         .chat-container {
             width: 100%;
             max-width: 800px;
-            height: 600px;
-            background: white;
+            height: 90vh; /* Make it more responsive */
+            min-height: 600px;
+            background: #fff;
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
             overflow: hidden;
         }
         
+        /* Header */
         .chat-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, #42b883 0%, #17a2b8 100%);
+            color: #fff;
+            padding: 25px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
         
         .chat-header h1 {
-            font-size: 1.5em;
-            margin-bottom: 5px;
+            font-size: 1.8rem;
+            font-weight: 600;
         }
         
-        .header-actions {
-            margin-top: 10px;
-        }
-        
-        .clear-btn {
-            padding: 5px 15px;
-            border: none;
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border-radius: 15px;
-            cursor: pointer;
-            font-size: 0.9em;
-            transition: background 0.3s;
-        }
-        
-        .clear-btn:hover {
-            background: rgba(255,255,255,0.3);
-        }
-        
-        .status {
-            font-size: 0.9em;
+        .chat-header p {
+            font-size: 1rem;
             opacity: 0.9;
-            margin-top: 5px;
         }
         
-        .status.online {
-            color: #4ade80;
+        /* Search Section */
+        .search-section {
+            background: #fafafa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
         }
         
-        .status.offline {
-            color: #ff6b6b;
+        .search-section p {
+            font-size: 0.95rem;
+            color: #444;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .dropdown-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
         }
         
+        .dropdown {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            color: #333;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 12px auto;
+            transition: border-color 0.2s;
+        }
+        
+        .dropdown:focus {
+            border-color: #42b883;
+        }
+        
+        /* Chat Area */
         .chat-messages {
             flex: 1;
             overflow-y: auto;
-            padding: 20px;
-            background: #f8f9ff;
+            padding: 30px;
+            background: #fdfdfd;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
         
         .message {
-            margin-bottom: 15px;
             display: flex;
-            align-items: flex-start;
+            max-width: 80%;
             animation: fadeIn 0.3s;
         }
         
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.bot {
+            align-self: flex-start;
+            background: #fff9e6;
+            border-left: 4px solid #f39c12;
+            border-radius: 4px 12px 12px 4px;
+            padding: 15px 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            color: #333;
+            line-height: 1.6;
+            font-size: 0.95rem;
         }
         
         .message.user {
-            justify-content: flex-end;
-        }
-        
-        .message-content {
-            max-width: 70%;
-            padding: 12px 16px;
-            border-radius: 15px;
-            word-wrap: break-word;
-            line-height: 1.5;
-            white-space: pre-wrap;
-        }
-        
-        .message.user .message-content {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            align-self: flex-end;
+            background: #1e8e83;
             color: white;
-            border-bottom-right-radius: 5px;
-        }
-        
-        .message.bot .message-content {
-            background: white;
-            color: #333;
-            border: 1px solid #e0e0e0;
-            border-bottom-left-radius: 5px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-radius: 12px 12px 0 12px;
+            padding: 15px 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            font-size: 0.95rem;
         }
         
         .message-avatar {
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2em;
-            margin: 0 10px;
-            flex-shrink: 0;
-        }
-        
-        .message.user .message-avatar {
-            background: #667eea;
-            order: 2;
-        }
-        
-        .message.bot .message-avatar {
-            background: #764ba2;
-        }
-        
-        .typing-indicator {
             display: none;
-            padding: 12px 16px;
-            background: white;
-            border-radius: 15px;
-            border-bottom-left-radius: 5px;
-            width: fit-content;
-            margin-left: 45px;
-            margin-bottom: 15px;
+        }
+
+        .message-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
         }
         
-        .typing-indicator span {
-            height: 8px;
-            width: 8px;
-            background: #667eea;
-            border-radius: 50%;
-            display: inline-block;
-            margin: 0 2px;
-            animation: typing 1.4s infinite;
-        }
-        
-        .typing-indicator span:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-        
-        .typing-indicator span:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-        
-        @keyframes typing {
-            0%, 60%, 100% {
-                transform: translateY(0);
-            }
-            30% {
-                transform: translateY(-10px);
-            }
-        }
-        
+        /* Input Area */
         .chat-input-area {
-            padding: 20px;
+            padding: 20px 30px;
             background: white;
-            border-top: 1px solid #e0e0e0;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
         }
         
         .input-wrapper {
-            display: flex;
-            gap: 10px;
+            flex: 1;
+            position: relative;
         }
         
         #messageInput {
-            flex: 1;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 25px;
-            font-size: 14px;
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid #e5e5e5;
+            border-radius: 30px;
+            font-size: 1rem;
             outline: none;
-            transition: border-color 0.3s;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s;
+            background: #f9f9f9;
         }
         
         #messageInput:focus {
-            border-color: #667eea;
+            border-color: #f39c12;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.1);
         }
         
         #sendBtn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #1e8e83;
             color: white;
             border: none;
-            padding: 12px 30px;
-            border-radius: 25px;
-            font-size: 14px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
             cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
-            white-space: nowrap;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(30, 142, 131, 0.3);
+            flex-shrink: 0;
         }
         
         #sendBtn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+            transform: scale(1.05) translateY(-2px);
+            background: #167a70;
+            box-shadow: 0 6px 15px rgba(30, 142, 131, 0.4);
         }
         
         #sendBtn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: #fff9e6;
+            border-left: 4px solid #f39c12;
+            border-radius: 4px 12px 12px 4px;
+            padding: 15px 20px;
+            margin: 0 30px 10px 30px;
         }
         
-        .model-selector {
-            padding: 10px 20px;
-            background: #f8f9ff;
-            border-top: 1px solid #e0e0e0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.9em;
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background: #f39c12;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+            opacity: 0.5;
         }
         
-        #modelSelect {
-            padding: 5px 10px;
-            border: 1px solid #e0e0e0;
-            border-radius: 5px;
-            outline: none;
-            cursor: pointer;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
         
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
         .error-message {
             background: #fee;
-            border: 1px solid #fcc;
             color: #c33;
             padding: 10px;
-            border-radius: 5px;
-            margin: 10px 20px;
+            text-align: center;
             display: none;
             font-size: 0.9em;
         }
         
-        /* Scrollbar Styling */
-        .chat-messages::-webkit-scrollbar {
+        /* Scrollbar */
+        ::-webkit-scrollbar {
             width: 8px;
         }
-        
-        .chat-messages::-webkit-scrollbar-track {
-            background: #f1f1f1;
+        ::-webkit-scrollbar-track {
+            background: transparent;
         }
-        
-        .chat-messages::-webkit-scrollbar-thumb {
-            background: #667eea;
+        ::-webkit-scrollbar-thumb {
+            background: #dcdcdc;
             border-radius: 4px;
         }
-        
-        .chat-messages::-webkit-scrollbar-thumb:hover {
-            background: #764ba2;
-        }
-
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            color: #999;
-            padding: 40px 20px;
-        }
-
-        .empty-state h3 {
-            margin-bottom: 10px;
-            color: #667eea;
-        }
-
-        /* Responsive */
-        @media (max-height: 700px) {
-            .chat-container {
-                height: 500px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-            
-            .chat-container {
-                border-radius: 10px;
-                height: calc(100vh - 20px);
-            }
-            
-            .message-content {
-                max-width: 80%;
-            }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #bbb;
         }
     </style>
 </head>
 <body>
     <div class="chat-container">
+        <!-- Elements required by chat.js that we want to hide -->
+        <div style="display: none;">
+            <select id="modelSelect"></select>
+            <div id="status"><span id="statusText"></span></div>
+            <button id="clearBtn"></button>
+            <div id="originalBotMessage">Hello! I'm ready to help you. How can I assist you today?</div>
+        </div>
+
         <div class="chat-header">
-            <h1>?? Chat with Ollama</h1>
-            <div class="status" id="status">
-                <span id="statusText">Checking connection...</span>
-            </div>
-            <div class="header-actions">
-                <button class="clear-btn" id="clearBtn">??? Clear Chat</button>
-            </div>
+            <h1>แอปฮักพะเยา</h1>
+            <p>AI Local Guide • ถามเรื่องเที่ยว กิน พักผ่อน</p>
         </div>
         
-        <div class="model-selector">
-            <label for="modelSelect">?? Model:</label>
-            <select id="modelSelect">
-                <option value="llama2">llama2</option>
-                <option value="llama3.2">llama3.2</option>
-                <option value="mistral">mistral</option>
-                <option value="codellama">codellama</option>
-                <option value="gemma">gemma</option>
-            </select>
+        <div class="search-section">
+            <p><i class="fas fa-search"></i> ค้นหาที่เที่ยวตามหมวดหมู่:</p>
+            <div class="dropdown-container">
+                <select id="categorySelect" class="dropdown">
+                    <option value="" disabled selected>-- เลือกหมวดหมู่ --</option>
+                    <option value="ธรรมชาติและวิวสวย">🌲 ธรรมชาติ & วิวสวย</option>
+                    <option value="วัดและศิลปวัฒนธรรม">🏛️ วัด & ศิลปวัฒนธรรม</option>
+                    <option value="คาเฟ่และร้านอาหาร">☕ คาเฟ่ & ร้านอาหาร</option>
+                    <option value="ที่พักและโรงแรม">🏨 ที่พัก & โรงแรม</option>
+                </select>
+                <select id="locationSelect" class="dropdown">
+                    <option value="" disabled selected>-- เลือกสถานที่ --</option>
+                </select>
+            </div>
         </div>
-        
+
         <div class="error-message" id="errorMessage"></div>
         
         <div class="chat-messages" id="chatMessages">
             <div class="message bot">
-                <div class="message-avatar">??</div>
-                <div class="message-content">
-                    Hello! I'm ready to help you. How can I assist you today?
-                </div>
+                <div class="message-content">สวัสดีเจ้า! 🙏 น้องฮักพะเยายินดีต้อนรับ อยากแอ่ววัดสวยๆ หรือดูทะเลหมอกภูลังกา เลือกเมนูด้านบนได้เลยเน้อเจ้า</div>
             </div>
         </div>
         
@@ -367,14 +320,57 @@
                 <input 
                     type="text" 
                     id="messageInput" 
-                    placeholder="Type your message..." 
+                    placeholder="พิมพ์คำถาม เช่น 'แนะนำของกินหน้า ม.พะเยา'..." 
                     autocomplete="off"
                 >
-                <button id="sendBtn">Send ??</button>
             </div>
+            <button id="sendBtn" title="ส่งข้อความ"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
 
     <script src="chat.js"></script>
+    <script>
+        // Data for dropdowns
+        const locationsData = {
+            "ธรรมชาติและวิวสวย": ["กว๊านพะเยา", "ภูลังกา", "อุทยานแห่งชาติปุย", "น้ำตกภูซาง", "อ่างเก็บน้ำแม่ปืม"],
+            "วัดและศิลปวัฒนธรรม": ["วัดศรีโคมคำ (วัดพระเจ้าตนหลวง)", "วัดติโลกอาราม", "วัดอนาลโยทิพยาราม", "อนุสาวรีย์พ่อขุนงำเมือง"],
+            "คาเฟ่และร้านอาหาร": ["ร้านอาหารริมกว๊าน", "Magic Mountain Cafe", "Cupcake Cafe", "ร้านข้าวมันไก่หน้า ม.พะเยา"],
+            "ที่พักและโรงแรม": ["โรงแรมพะเยาเกทเวย์", "M2 Hotel", "นาคูน บูติก โฮเทล", "ภูลังการีสอร์ท"]
+        };
+
+        const categorySelect = document.getElementById('categorySelect');
+        const locationSelect = document.getElementById('locationSelect');
+        const msgInput = document.getElementById('messageInput');
+
+        categorySelect.addEventListener('change', (e) => {
+            const category = e.target.value;
+            const categoryText = e.target.options[e.target.selectedIndex].text.replace(/^[^\s]+\s/,''); // Remove emoji
+            const locations = locationsData[category] || [];
+            
+            // Populate locations
+            locationSelect.innerHTML = '<option value="" disabled selected>-- เลือกสถานที่ --</option>';
+            locations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                locationSelect.appendChild(opt);
+            });
+            
+            // Set message formulation
+            msgInput.value = `ช่วยแนะนำที่เที่ยวหรือข้อมูลเกี่ยวกับหมวด "${categoryText}" ในพะเยาหน่อยครับ`;
+            msgInput.focus();
+        });
+
+        locationSelect.addEventListener('change', (e) => {
+            const location = e.target.value;
+            if(location) {
+                msgInput.value = `ขอข้อมูลเกี่ยวกับ "${location}" จังหวัดพะเยา หน่อยครับ มีอะไรน่าสนใจบ้าง?`;
+                msgInput.focus();
+            }
+        });
+        
+        // Update user message formatting in chat.js manually since we don't have avatars
+        // (Chat.js adds avatar elements - we can hide them via CSS or override addMessage)
+    </script>
 </body>
 </html>

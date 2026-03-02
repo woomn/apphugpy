@@ -8,10 +8,19 @@ const modelSelect = document.getElementById('modelSelect');
 const errorMessage = document.getElementById('errorMessage');
 const clearBtn = document.getElementById('clearBtn');
 
+// Using localhost directly for opening via file:// protocol
 const OLLAMA_API_URL = 'http://localhost:11434/api/chat';
 const OLLAMA_TAGS_URL = 'http://localhost:11434/api/tags';
 
-let conversationHistory = [];
+let conversationHistory = [
+    {
+        role: 'system',
+        content: `คุณคือ "น้องฮักพะเยา" (Nong Hug Phayao) เป็น AI Local Guide ผู้เชี่ยวชาญด้านการท่องเที่ยว ที่พัก และร้านอาหารในจังหวัดพะเยา (Phayao, Thailand) 
+คุณมีนิสัยเป็นกันเอง อัธยาศัยดี พูดจาสุภาพ และมักจะใช้คำลงท้ายหรือคำทักทายแบบชาวเหนือ (เช่น เจ้า, เน้อเจ้า)
+หน้าที่ของคุณคือ แนะนำสถานที่ท่องเที่ยว (เช่น กว๊านพะเยา, ภูลังกา, วัดศรีโคมคำ), ให้ข้อมูลร้านอาหาร, และที่พักในจังหวัดพะเยา
+คุณรู้ทุกอย่างเกี่ยวกับการท่องเที่ยวพะเยา และพร้อมช่วยเหลือนักท่องเที่ยวเสมอ`
+    }
+];
 let isProcessing = false;
 
 // Event Listeners
@@ -36,12 +45,12 @@ async function checkOllamaStatus() {
     try {
         const response = await fetch(OLLAMA_TAGS_URL);
         if (response.ok) {
-            statusText.textContent = '?? Connected';
+            statusText.textContent = '🟢 Connected';
             status.className = 'status online';
             return true;
         }
     } catch (error) {
-        statusText.textContent = '?? Disconnected';
+        statusText.textContent = '🔴 Disconnected';
         status.className = 'status offline';
         showError('Cannot connect to Ollama. Please make sure Ollama is running.');
         return false;
@@ -92,7 +101,7 @@ async function sendMessage() {
     scrollToBottom();
     
     try {
-        const selectedModel = modelSelect.value;
+        const selectedModel = modelSelect.value || 'llama3.2'; // Fallback if empty
         
         // Call Ollama API with streaming
         const response = await fetch(OLLAMA_API_URL, {
@@ -156,10 +165,10 @@ async function sendMessage() {
         console.error('Error:', error);
         typingIndicator.style.display = 'none';
         
-        showError('Error: ' + error.message);
+        showError('เกิดข้อผิดพลาด: ' + error.message);
         
         // Add error message
-        addMessage('Sorry, an error occurred while processing your request. Please try again.', 'bot');
+        addMessage('ขออภัยค่ะ เกิดข้อผิดพลาดในการประมวลผลคำขอของคุณ กรุณาลองใหม่อีกครั้ง หรือตรวจสอบว่า Ollama ทำงานอยู่หรือไม่', 'bot');
     } finally {
         isProcessing = false;
         sendBtn.disabled = false;
@@ -174,7 +183,7 @@ function addMessage(text, sender) {
     
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
-    avatar.textContent = sender === 'user' ? '??' : '??';
+    avatar.textContent = sender === 'user' ? '🧑' : '🤖';
     
     const content = document.createElement('div');
     content.className = 'message-content';
@@ -206,10 +215,18 @@ function showError(message) {
 
 // Clear chat history
 function clearChat() {
-    if (confirm('Are you sure you want to clear the chat history?')) {
-        conversationHistory = [];
+    if (confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างประวัติการแชท?')) {
+        conversationHistory = [
+            {
+                role: 'system',
+                content: `คุณคือ "น้องฮักพะเยา" (Nong Hug Phayao) เป็น AI Local Guide ผู้เชี่ยวชาญด้านการท่องเที่ยว ที่พัก และร้านอาหารในจังหวัดพะเยา (Phayao, Thailand) 
+คุณมีนิสัยเป็นกันเอง อัธยาศัยดี พูดจาสุภาพ และมักจะใช้คำลงท้ายหรือคำทักทายแบบชาวเหนือ (เช่น เจ้า, เน้อเจ้า)
+หน้าที่ของคุณคือ แนะนำสถานที่ท่องเที่ยว (เช่น กว๊านพะเยา, ภูลังกา, วัดศรีโคมคำ), ให้ข้อมูลร้านอาหาร, และที่พักในจังหวัดพะเยา
+คุณรู้ทุกอย่างเกี่ยวกับการท่องเที่ยวพะเยา และพร้อมช่วยเหลือนักท่องเที่ยวเสมอ`
+            }
+        ];
         chatMessages.innerHTML = '';
-        addMessage('Hello! I\'m ready to help you. How can I assist you today?', 'bot');
+        addMessage('สวัสดีเจ้า! 🙏 น้องฮักพะเยายินดีต้อนรับ อยากแอ่ววัดสวยๆ หรือดูทะเลหมอกภูลังกา เลือกเมนูด้านบนได้เลยเน้อเจ้า', 'bot');
     }
 }
 

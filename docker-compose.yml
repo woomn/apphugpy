@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:80"
+    depends_on:
+      - ollama
+    networks:
+      - pro-chat-network
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - pro-chat-network
+    # รันอัตโนมัติเมื่อ Container เริ่มทำงานเพื่อ pull โมเดล llama3.2
+    # เนื่องจาก Ollama container ปกติแค่ start daemon เราจึงสร้าง entrypoint หรือ command เล็กๆ ซ้อนลงไป
+    # แต่วิธีนี้อาจยุ่งยาก แนะนำให้ใช้ entrypoint script หรือแยกอีก service ในการ pull แทน เพื่อความชัวร์
+
+  ollama-pull-model:
+    image: curlimages/curl:latest
+    depends_on:
+      - ollama
+    networks:
+      - pro-chat-network
+    # รอจนกว่า Ollama API จะตอบสนอง แล้วยิงคำสั่ง pull ไปที่ API โดยตรง
+    command: >
+      sh -c "
+      echo 'Waiting for Ollama to start...' &&
+      while ! curl -s http://ollama:11434/api/tags > /dev/null; do
+        sleep 2
+      done &&
+      echo 'Ollama started! Pulling llama3.2 model (this may take a few minutes)...' &&
+      curl -s -X POST http://ollama:11434/api/pull -d '{\"name\": \"llama3.2\"}' | grep -o '\"status\":\"[^\"]*\"' | uniq
+      "
+
+volumes:
+  ollama_data:
+
+networks:
+  pro-chat-network:
+    driver: bridge
